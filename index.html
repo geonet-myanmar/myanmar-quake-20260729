@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Myanmar Earthquake & Tectonic Interactive Web Map | DMH Seismological Data</title>
+  
+  <!-- SEO Meta Tags -->
+  <meta name="description" content="Interactive web map visualization of the M4.5 earthquake in Aungmyaythazan, Mandalay Region, alongside unclassified Myanmar tectonic lineaments. Provided by DMH Seismological Division.">
+  <meta name="keywords" content="Myanmar Earthquake Map, Aungmyaythazan Quake, Mandalay Tectonic Lines, DMH Seismological Division, GIS Web Map">
+  <meta name="author" content="Antigravity SeismoGIS Studio">
+
+  <!-- Favicon / Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer" />
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+
+  <!-- Custom Design System CSS -->
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <div id="app-container">
+
+    <!-- Floating Toggle Button when Sidebar is Collapsed -->
+    <button id="openSidebarBtn" class="sidebar-toggle-floating" style="display: none;" title="Expand Control Panel">
+      <i class="fa-solid fa-layer-group"></i>
+      <span>Seismo Dashboard</span>
+    </button>
+
+    <!-- Main Sidebar Overlay Panel -->
+    <aside id="sidebar" class="sidebar" aria-label="Seismological Dashboard Control Panel">
+      
+      <!-- Sidebar Header -->
+      <header class="sidebar-header">
+        <div class="brand-title">
+          <span class="brand-badge">
+            <i class="fa-solid fa-tower-broadcast"></i> DMH Seismological Division
+          </span>
+          <h1>Myanmar Seismo-Tectonic Map</h1>
+          <p>M4.5 Aungmyaythazan Event & Tectonic Lineaments</p>
+        </div>
+        <button id="closeSidebarBtn" class="close-btn" title="Collapse Panel">
+          <i class="fa-solid fa-chevron-left"></i>
+        </button>
+      </header>
+
+      <!-- Sidebar Scrollable Body -->
+      <div class="sidebar-body">
+
+        <!-- Earthquake Event Card -->
+        <section aria-labelledby="quake-card-heading">
+          <div class="section-title">
+            <span>Earthquake Event Report</span>
+            <i class="fa-solid fa-circle-exclamation" style="color: #ff3b30;"></i>
+          </div>
+
+          <div class="quake-card">
+            <div class="quake-header-row">
+              <div class="mag-pill">
+                <span class="val">4.5</span>
+                <span class="lbl">M (Slight)</span>
+              </div>
+              <div class="quake-meta-badge">
+                <span class="time">20:32:45 MST</span>
+                <span class="date">29.07.2026</span>
+              </div>
+            </div>
+
+            <div class="quake-grid">
+              <div class="data-box">
+                <span class="lbl">Depth</span>
+                <span class="val">15 km</span>
+              </div>
+              <div class="data-box">
+                <span class="lbl">Latitude</span>
+                <span class="val">22.05° N</span>
+              </div>
+              <div class="data-box">
+                <span class="lbl">Longitude</span>
+                <span class="val">96.02° E</span>
+              </div>
+              <div class="data-box">
+                <span class="lbl">Nearest Fault</span>
+                <span class="val" id="statNearestDist" style="color: #00f2fe;">3.24 km</span>
+              </div>
+            </div>
+
+            <div class="quake-location-box">
+              <i class="fa-solid fa-location-dot" style="color: #ff3b30; margin-right: 4px;"></i>
+              <strong>Region:</strong> ~6 miles NW of Aungmyaythazan, Mandalay Region.
+            </div>
+
+            <div class="quake-actions">
+              <button id="btnFlyEpicenter" class="btn btn-primary">
+                <i class="fa-solid fa-crosshairs"></i> Fly to Epicenter
+              </button>
+              <button id="btnViewCard" class="btn">
+                <i class="fa-solid fa-image"></i> View Bulletin
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Layer Control Section -->
+        <section aria-labelledby="layer-control-heading">
+          <div class="section-title">
+            <span>Layer Visibility & Styling</span>
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+
+          <div class="control-group">
+
+            <!-- Tectonic Lines Toggle -->
+            <div class="control-item">
+              <div class="control-item-left">
+                <div class="icon-badge tectonic">
+                  <i class="fa-solid fa-route"></i>
+                </div>
+                <span>Tectonic Lineaments</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleTectonicLines" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Epicenter Marker Toggle -->
+            <div class="control-item">
+              <div class="control-item-left">
+                <div class="icon-badge epicenter">
+                  <i class="fa-solid fa-bullseye"></i>
+                </div>
+                <span>Epicenter Pulse Marker</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleEpicenter" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Distance Rings Toggle -->
+            <div class="control-item">
+              <div class="control-item-left">
+                <div class="icon-badge rings">
+                  <i class="fa-solid fa-circle-notch"></i>
+                </div>
+                <span>Distance Buffer Rings (25-100km)</span>
+              </div>
+              <label class="switch">
+                <input type="checkbox" id="toggleRings" checked>
+                <span class="slider"></span>
+              </label>
+            </div>
+
+            <!-- Custom Styling Sliders -->
+            <div class="range-container">
+              <div class="range-label">
+                <span>Tectonic Line Width</span>
+                <span id="lineWidthVal" style="font-family: var(--font-mono); font-weight: 700;">2px</span>
+              </div>
+              <input type="range" id="lineWidthSlider" class="custom-range" min="1" max="6" step="0.5" value="2">
+            </div>
+
+            <div class="range-container">
+              <div class="range-label">
+                <span>Tectonic Line Opacity</span>
+                <span id="lineOpacityVal" style="font-family: var(--font-mono); font-weight: 700;">0.85</span>
+              </div>
+              <input type="range" id="lineOpacitySlider" class="custom-range" min="0.2" max="1" step="0.05" value="0.85">
+            </div>
+
+          </div>
+        </section>
+
+        <!-- Tectonic Dataset Info -->
+        <section aria-labelledby="tectonic-info-heading">
+          <div class="section-title">
+            <span>Tectonic Dataset Summary</span>
+            <i class="fa-solid fa-map"></i>
+          </div>
+
+          <div class="tectonic-stat-card">
+            <div class="tectonic-note">
+              <i class="fa-solid fa-triangle-exclamation" style="font-size: 0.9rem; margin-top: 2px;"></i>
+              <span>All tectonic lines are displayed with unified unclassified styling as they are not fully labelled across the dataset.</span>
+            </div>
+
+            <div class="stat-grid">
+              <div class="stat-item">
+                <span class="val" id="statTotalLines">632</span>
+                <span class="lbl">Lineament Segments</span>
+              </div>
+              <div class="stat-item">
+                <span class="val">2011</span>
+                <span class="lbl">Tectonic Map Edition</span>
+              </div>
+            </div>
+
+            <button id="btnFitBounds" class="btn" style="width: 100%; margin-top: 10px;">
+              <i class="fa-solid fa-globe"></i> Zoom to Fit Entire Myanmar Extent
+            </button>
+          </div>
+        </section>
+
+      </div>
+    </aside>
+
+    <!-- Top Right Basemap Selector -->
+    <nav class="basemap-widget" aria-label="Basemap Selector">
+      <button class="basemap-btn active" data-base="dark" title="Dark Canvas Basemap">
+        <i class="fa-solid fa-moon"></i> Dark
+      </button>
+      <button class="basemap-btn" data-base="satellite" title="Satellite Imagery Basemap">
+        <i class="fa-solid fa-satellite"></i> Satellite
+      </button>
+      <button class="basemap-btn" data-base="topo" title="Topographic Basemap">
+        <i class="fa-solid fa-mountain font-icon"></i> Topo
+      </button>
+      <button class="basemap-btn" data-base="light" title="Light Canvas Basemap">
+        <i class="fa-solid fa-sun"></i> Light
+      </button>
+    </nav>
+
+    <!-- Bottom Right Map Legend -->
+    <div class="map-legend">
+      <div class="legend-title">Map Legend</div>
+      <div class="legend-row">
+        <div class="legend-circle epicenter"></div>
+        <span>Earthquake Epicenter (M4.5)</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-line tectonic-unclassified"></div>
+        <span>Tectonic Lineament (Unclassified)</span>
+      </div>
+      <div class="legend-row">
+        <div class="legend-circle ring-25"></div>
+        <span>25 km / 50 km / 100 km Radius</span>
+      </div>
+    </div>
+
+    <!-- Map Canvas Container -->
+    <main id="map" title="Myanmar Seismo-Tectonic Interactive Map"></main>
+
+  </div>
+
+  <!-- Modal Viewer for Original DMH Quake Bulletin Card -->
+  <div id="modalBackdrop" class="modal-backdrop" aria-hidden="true" role="dialog">
+    <div class="modal-content">
+      <header class="modal-header">
+        <h3><i class="fa-solid fa-file-image" style="color: #ff3b30;"></i> DMH Official Seismological Report Card</h3>
+        <button id="closeModalBtn" class="close-btn" title="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </header>
+      <div class="modal-body">
+        <img src="quake.jpg" alt="Official DMH Seismological Division Earthquake Bulletin Card">
+      </div>
+    </div>
+  </div>
+
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+  
+  <!-- Main Application Script -->
+  <script src="app.js"></script>
+</body>
+</html>
